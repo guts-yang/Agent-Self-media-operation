@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://maitian.mdldm.club/?utm_source=github&utm_medium=readme&utm_campaign=maitian-readme"><img src="https://img.shields.io/badge/官网-maitian.mdldm.club-7B5CFF" alt="官网" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT" /></a>
-  <img src="https://img.shields.io/badge/macOS-only-1c1a16?logo=apple" alt="macOS" />
+  <img src="https://img.shields.io/badge/macOS%20%7C%20Windows-1c1a16?logo=apple" alt="macOS | Windows" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5-5FA04E?logo=nodedotjs&logoColor=white" alt="Node 22.5+" />
   <a href="https://chromewebstore.google.com/detail/eaaipbilkhibicihiollecmbpneikpnj"><img src="https://img.shields.io/badge/Chrome-麦田发布助手-F2B21B?logo=googlechrome&logoColor=white" alt="麦田发布助手" /></a>
   <a href="https://github.com/CzzzzzzJ/mdldm-maitian/stargazers"><img src="https://img.shields.io/github/stars/CzzzzzzJ/mdldm-maitian?style=social" alt="Stars" /></a>
@@ -14,16 +14,22 @@
   <a href="#看它跑一遍">看它跑一遍</a> ·
   <a href="#怎么配合">怎么配合</a> ·
   <a href="#各平台的坑实战总结">各平台的坑</a> ·
+  <a href="docs/faq.md">常见问题</a> ·
+  <a href="SHOWCASE.md">用户案例</a> ·
+  <a href="CONTRIBUTING.md">参与贡献</a> ·
   <a href="#作者">作者</a>
 </p>
 
+> **一句话**：麦田是 Agent 驱动的自媒体发布工作台——你对 AI 说一句「整理发布」，一期视频填好七个平台，数据每天自己回来。
+> **一行装好**：`bash -c "$(curl -fsSL https://raw.githubusercontent.com/CzzzzzzJ/mdldm-maitian/main/scripts/install.sh)"`（Windows 见[下文](#一行装好)）· 用麦田做出了东西？[来晒案例](SHOWCASE.md)
+
 一个人做内容，要发六七个平台，每个平台的文案、封面、发布形式都不一样；发完还想知道哪期起来了、哪个平台涨粉、哪个平台真的带来了付费。麦田就是我自己每天在用的那套工作台：
 
-1. **发得出去**：一期视频分批填好 B站、抖音、小红书、视频号、YouTube、X、Instagram，提前排进「分发计划」，到点发布、自动取链接。
+1. **发得出去**：一期视频分批填好 B站、抖音、小红书、视频号、YouTube、X、Instagram，提前排进「分发计划」，到点发布、自动取链接。快手是可选平台，在 `batches` 里写上 `kuaishou` 才启用。
 2. **看得清楚**：每期在每个平台的播放、互动，各平台粉丝，每天自动采、长期留存；手机上看大屏，飞书群推卡片。
 3. **算得出钱**：接上你自己的站点，看哪一期、哪个平台带来了注册和收入。
 
-> 跑在一台常开的 Mac 上，用你自己登录好的浏览器操作各平台，**不存任何平台密码**。国内四家只填写不发布，最后一下由你自己点。
+> 跑在一台常开的 Mac 或 Windows 电脑上，用你自己登录好的浏览器操作各平台，**不存任何平台密码**。国内四家只填写不发布，最后一下由你自己点。
 
 ## 看它跑一遍
 
@@ -69,13 +75,29 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/CzzzzzzJ/mdldm-maitian/m
 
 下载麦田和发布助手到 `~/maitian/`、接上发布 skill、打开安装向导；向导问完几个问题，生成配置、装好开机自启、打开各平台登录页。需要 macOS、Node.js ≥ 22.5、Google Chrome。
 
-Windows（社区贡献，感谢 [ajin558](https://github.com/ajin558)；开机自启暂未适配）：
+Windows（社区贡献，感谢 [ajin558](https://github.com/ajin558)）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/CzzzzzzJ/mdldm-maitian/main/scripts/install-windows.ps1 | iex"
 ```
 
-同样下载到 `%USERPROFILE%\maitian\`、接上发布 skill、打开安装向导，安装目录里另有 4 个双击启动器（演示 / 登录 / 体检 / 启动）。需要 Windows 10/11、Node.js ≥ 22.5、Google Chrome；缺 Git / Node 时脚本会用 winget 自动补装。开机自启暂未适配（向导里的 launchd 步骤会自动跳过），可用任务计划程序指向安装目录的 `4-start.bat` 代替。
+同样下载到 `%USERPROFILE%\maitian\`、接上发布 skill、打开安装向导，安装目录里另有 4 个双击启动器（演示 / 登录 / 体检 / 启动）。需要 Windows 10/11、Node.js ≥ 22.5、Google Chrome。缺 Git 或 Node 时，脚本会用 winget 补装。
+
+在安装向导选「启用 Windows 登录自启，并现在启动麦田」后，麦田会在本次安装结束时启动，以后每次用当前 Windows 账号登录时也会启动。如果大屏端口已有进程监听，安装会跳过本次启动。可以在任务计划程序里找到 `MaitianDaemon-` 开头的任务，查看状态或手动运行。计划任务未运行时，也可以双击安装目录里的 `4-start.bat` 手动启动。
+
+已有 `config.json` 的用户可以保留原配置，在 `mdldm-maitian` 仓库目录打开 PowerShell，运行下方对应命令。
+
+```powershell
+# 启用登录自启，并立即启动
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-windows-autostart.ps1 -StartNow
+
+# 关闭登录自启，也会停止正在运行的计划任务
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-windows-autostart.ps1 -Uninstall
+```
+
+计划任务在守护进程异常退出后每隔 1 分钟尝试重启，最多 3 次。运行输出追加到仓库内的 `data/daemon.log`。安装后大屏迟迟打不开时，可查看这份日志和任务计划程序里的任务状态。
+
+计划任务使用注册时的 `node.exe` 路径。用 nvm 等工具更换 Node.js 后，如果可执行文件路径变了，请在能找到新 `node.exe` 的 PowerShell 里重跑上面的启用命令，更新现有任务。
 
 <p align="center"><img src="https://github.com/CzzzzzzJ/mdldm-maitian/releases/download/media/maitian-install.gif" width="720" alt="一行安装演示" /></p>
 
@@ -92,7 +114,7 @@ node src/init.mjs                       # 安装向导：检查环境、生成 c
 node src/hub.mjs doctor                 # 登录完检查各平台登录态和上传页（不上传、不填写）
 ```
 
-打开向导最后给出的地址（`http://localhost:8787/?key=<web.key>`），之后浏览器会记住口令。手动安装也可以：`cp config.example.json config.json` 填好后跑 `scripts/install-launchd.sh`。
+打开向导最后给出的地址（`http://127.0.0.1:8787/?key=<web.key>`）。口令只在这次向导里出现，守护进程日志、隧道文件和飞书通知都不带。网页默认只监听本机，浏览器会记住口令。手动安装也可以：`cp config.example.json config.json` 填好后跑 `scripts/install-launchd.sh`。
 
 ### 三级上手
 
@@ -106,9 +128,10 @@ node src/hub.mjs doctor                 # 登录完检查各平台登录态和�
 
 - **播种（发布）**：读 NAS 上的一期发布工程（成片、封面、各平台文案、定时），按批次在专用 Chrome 里填好各平台上传页。
   - X、YouTube、Instagram、自有站点：回读文案和定时一致后自动提交，只点一次。
-  - B站、抖音、小红书、视频号：**填好就停**，等你自己点「发布 / 定时发布」，守护进程每 20 分钟提醒。
-  - 防重：库里已经到位的平台不再跑；X 定时列表、YouTube Studio、Instagram 主页、站点后台已有同名的不再传。
-- **长势（流量和粉丝）**：每天上午采一次各期在各平台的播放和互动、各平台粉丝数；新一期头三天每 6 小时采一次。
+  - B站、抖音、小红书、视频号：**填好就停**，等你自己点「发布 / 定时发布」，守护进程巡检时提醒，同一期的提醒至少间隔 20 分钟。启用了快手时同样只填写、由你点发布。
+  - 防重：库里已经到位的平台不再跑；同一期同时只有一个进程能上传（另一个 `hub run` / `hub submit` 会停下来）。X 定时列表、YouTube Studio、Instagram、Threads、站点后台已有同名的不再传。这些查重如果失败（网络、页面没读到、平台异常），该平台停在「待你点发布」并写明原因，不会当成没有重复继续上传；确认线上没有重复后，用 `hub run <目录> --force` 重跑。
+- **长势（流量和粉丝）**：每天上午采一次各期在各平台的播放和互动、各平台粉丝数；新一期头三天每 6 小时采一次。「账号作品」能单独查看 B站、抖音、小红书现有作品，不用登记发布工程。点「采集账号流量」或运行 `node src/hub.mjs metrics-accounts`；直连模式会自动启动专用 Chrome，首次需先登录。可在 `config.json` 中设置 `"accountTrafficAuto": true`，随每天的流量日报采集。失败时保留上次成功数据。
+  - B站副号可在 `bilibiliAccounts` 配置（例如 `[{ "id": "second", "name": "副号" }]`）。副号需要 `direct` 模式并使用独立的调试端口和 Chrome 登录目录（默认按 ID 分配，亦可显式设置 `chromePort`、`chromeProfile`）。可填 `uid` 防止登错号；首次成功采集后也会校验历史归属。副号不参与发布。
 - **收成（转化，可选）**：接上自有站点后，看注册、会员、订单、收入从哪个渠道、哪一期来。
 - **日历**：上周到未来两周，已发布、已定时、等你点、计划中的期一眼看清。
 - **粮仓（档案）**：每期的封面、文案快照、各平台链接、过程日志。
@@ -116,9 +139,15 @@ node src/hub.mjs doctor                 # 登录完检查各平台登录态和�
 - **飞书通知**：开跑、每个平台到位、异常、等你点发布、定时被平台改掉、每日日报、复盘和周报，都是带颜色的卡片。webhook 和「飞书验证码登录」开关可以在网页「系统 → 集成」里编辑、测试，保存即生效。
 - **平台管理**：网页「系统 → 平台」列出每个平台的登录状态（体检结果），掉线了点「去登录」只打开这一家的后台，在跑麦田的那台 Mac 上用专用 Chrome 扫码；「全部检查」就是一次体检。不用的平台可以停用（不体检、不发布、不采粉丝），会写进 `config.json` 的 `disabled`。同一个平台登多个账号、在网页里嵌扫码做不到：登录态在专用 Chrome 的 profile 里，一个平台只有一份。
 
+### 本地档案审核
+
+在「档案」打开一期后，在「查看或编辑本地档案」可填写视频系列、期数及审核备注，或保存修改后的本地文案。使用时须设置网页访问口令或启用登录。没有填写系列或期数的历史记录仍可使用；原始文案保留在原来的档案栏目。
+
+这些修改只存到本地档案，不会改写发布工程和原始存档，也不会更新任何平台上的作品。「恢复原文案」清除该平台的本地修改，点击保存后生效。
+
 ## 各平台的坑（实战总结）
 
-- **国内四家由你自己点最终发布**。自动化只负责填写和核对，最后一下人点，降低风控风险。
+- **国内四家由你自己点最终发布**。自动化只负责填写和核对，最后一下人点，降低风控风险。快手启用后也一样，只填写不发布。
 - **小红书只走最保守的路**：只读页面上已经渲染的内容、像人一样滚动和点击，不在页面里直接调它的接口，低频。
 - **同一条视频每个平台只上传一次**，反复重传最容易触发风控；中控的防重就是为这个。
 - **视频号的定时可能被改**：表单回读是对的，提交后平台记成别的时间（遇到过 +2 小时）。`sync` 会拿平台记录的定时和计划比对，不一致发 ⚠️ 卡片。
@@ -158,7 +187,9 @@ node src/hub.mjs status [id] [--logs]
 node src/hub.mjs sync <id> [--only a,b]     # 取链接，写 发布记录.json，回填发布素材 md 的「已发布」行
 node src/hub.mjs mark <id> <平台> <状态> [备注] [--url 链接]   # 手动改状态（平台认不出时用）
 node src/hub.mjs adopt <工程目录>            # 登记一期已经发过的（不上传），按标题取链接
-node src/hub.mjs metrics [id]               # 采流量并发日报
+node src/hub.mjs metrics [id]               # 采发布工程流量并发日报
+node src/hub.mjs metrics-accounts [--skip a,b] # 只读采集已发布的账号作品
+node src/hub.mjs metrics-login bilibili@second # 在专用 Chrome 里打开 B站副号登录页
 node src/hub.mjs followers                  # 采粉丝
 node src/hub.mjs review <id> [天数] [--notify]   # 看某期发布 N 天的复盘（守护进程会在第 1/3/7 天自动发）
 node src/hub.mjs weekly [--notify]          # 上周周报（守护进程每周一自动发）
@@ -175,13 +206,51 @@ node src/hub.mjs daemon                     # 常驻（install-launchd.sh 装的
 |---|---|
 | `plugin` | `store`（默认）：用专用 Chrome 里从应用商店装的麦田发布助手 |
 | `rootPath` / `nasUrl` | 发布工程根目录；NAS 掉线或被挂到「…-1」时守护进程会自己卸掉重挂 |
-| `batches` | 上传批次。一次传太多平台会互相抢带宽导致超时，建议国内两两一批 |
+| `batches` | 上传批次。一次传太多平台会互相抢带宽导致超时，建议国内两两一批。快手默认不启用，要发就加进批次（并放进 `manual`），例如 `["kuaishou"]` |
 | `auto` / `manual` | 自动提交 / 等你点发布的平台 |
+| `schedules.sales` / `schedules.daemon` | 小鹅通同步和守护巡检各自默认每 60 分钟运行。在「系统 → 自动调度」分别选择间隔分钟数或每日的北京时间，保存后生效；发布前登录检查与计划发现不受例行巡检时间限制 |
 | `keepAlive` | 容易掉登录的平台（视频号），定时刷一下保活 |
 | `disabled` | 停用的平台（如 `["instagram"]`）：不体检、不打开登录页、不发布、不采粉丝。网页「系统 → 平台」里也能开关 |
+| `bilibiliAccounts` | 可选的 B 站采集账号配置；这项配置不改变发布账号或发布流程 |
 | `site` | 自有站点，可选，见下 |
 | `board` | 飞书多维表格看板，可选 |
-| `web.key` | 网页口令，所有页面和接口没有口令一律 401 |
+| `web.key` | 网页口令，所有页面和接口没有口令一律 401。不写进守护进程日志、`data/tunnel.json` 和飞书 |
+| `web.host` | 网页监听地址，默认 `127.0.0.1`（只本机）。改成 `0.0.0.0` 才对局域网开放。远程访问走隧道，并打开下面的 Cloudflare Access 或飞书验证码 |
+
+多账号采集配置示例（可选）：
+
+```json
+"bilibiliAccounts": [
+  { "id": "default", "name": "主号", "uid": "123456", "enabled": true },
+  { "id": "second", "name": "副号", "uid": "234567", "enabled": true }
+]
+```
+
+`default` 始终继承现有的 `chromePort` 和 `chromeProfile`；未填写时仍使用默认账号。副号默认使用独立端口和登录目录，也可用 `chromePort`、`chromeProfile` 单独指定，不能与其他账号重复。用户 ID（UID）用字符串填写。将 `bilibili` 放进 `disabled` 会停用整个 B 站；仅停用副号则把该账号的 `enabled` 设为 `false`。这里仅定义配置，实际按账号采集需要对应的采集功能。
+
+</details>
+
+<details>
+<summary><b>接入小鹅通销售看板（可选）</b></summary>
+
+在本地 `config.json` 中配置店铺，然后重启麦田。将 `shopName` 填为后台显示的完整店铺名。
+
+```json
+{
+  "site": {
+    "provider": "xiaoe",
+    "enabled": true,
+    "name": "小鹅通",
+    "shopName": "你的店铺名称",
+    "base": "https://admin.xiaoe-tech.com",
+    "adminPath": "/t/merchant/index"
+  }
+}
+```
+
+运行 `node src/hub.mjs login --only zsz`，在麦田专用 Chrome 中登录并进入店铺。运行 `node src/hub.mjs board` 首次同步，随后可在大屏和「销售」查看当天、近 7 天、近 30 天的支付、退款、订单及最近 10 笔订单。默认每 60 分钟更新当日销售和最近订单。每天第一次成功同步时，按北京时间补齐最近 30 个完整自然日。要提前查看最新订单，可在「系统 → 收入来源」手动同步。订单仅保存编号、商品、金额、状态和下单时间。销售模式下，小鹅通不参与课程发布。
+
+已结束日期的退款来自每日统计。需要当天退款时，可在 `site.refundQuery` 中填写当前店铺后台「退款趋势图」查询的 JSON 请求体（只需请求体，无需请求头或 Cookie）。同步时会自动替换日期，按「退款金额」字段取值。缺少当天报表或数据时，退款和支付净额显示为「–」。每个销售数据库绑定一家店铺，换店时请使用单独的 `MAITIAN_DB` 数据库路径。
 
 </details>
 
@@ -206,6 +275,7 @@ node src/hub.mjs daemon                     # 常驻（install-launchd.sh 装的
 - **固定域名（推荐）**：域名交给 Cloudflare 后，跑 `cloudflared tunnel login`、`cloudflared tunnel create maitian`、`cloudflared tunnel route dns maitian maitian.你的域名`，在 `config.json` 里加 `"tunnel": { "name": "maitian", "hostname": "maitian.你的域名" }`。地址永远不变，建议再在 Cloudflare Zero Trust 里给它加一层邮箱验证码登录（Access → Self-hosted 应用），然后在 `config.json` 的 `web.access` 填团队域名和应用的 AUD Tag：麦田会验证 Access 签发的登录凭证，手机上输邮箱收验证码就能进，不用再带 `?key=`。
 - **飞书验证码登录（推荐，零配置）**：`config.json` 的 `web` 里加 `"login": "feishu"`。远程打开麦田会先到登录页，点「发送验证码」，6 位码推到飞书群，输入后这台设备记住 30 天；验证码 5 分钟有效、只能用一次、错 5 次作废，60 秒内只能发一次。`?key=` 口令仍可用作备用。飞书 webhook 和这个开关也能在网页「系统 → 集成」里编辑、点「测试发送」，保存即生效。
 - **快速隧道（默认）**：不配 `tunnel` 时用 `https://xxx.trycloudflare.com`，不用账号，但每次重启地址都会变。
+- 飞书里的「打开麦田」和 `data/tunnel.json` 只保存隧道地址，**不带 `?key=`**。没开 Access 或飞书验证码时，这条链接打开后仍要口令，口令只在本机 `config.json`。
 
 </details>
 
@@ -218,6 +288,10 @@ iPhone 桌面 / 锁屏常驻显示全平台粉丝、今日涨粉、最新一期�
 3. 桌面添加 Scriptable 小组件（小 / 中 / 大），锁屏也可以加（长条 / 圆形 / 单行），Script 选它
 
 另外，Safari 里「分享 → 添加到主屏幕」可以把麦田当 App 用（全屏、带麦苗图标）。
+
+### 麦田卡（桌面小屏，可选）
+
+一块 ESP32-C3 小屏放在桌上常亮：全网粉丝、各平台涨粉、最新一期播放、站点注册和收入（收入页带按键密码），和手机小组件用同一个只读口令。固件、刷机和配网说明在 [`devices/maitian-card`](devices/maitian-card/)；最省事的是把那个目录丢给你的 Agent，说「照着 AGENT_INSTALL.md 帮我装麦田卡」。
 
 ## 数据和隐私
 
@@ -237,11 +311,15 @@ iPhone 桌面 / 锁屏常驻显示全平台粉丝、今日涨粉、最新一期�
 
 ### 交流群
 
-想一起聊麦田、多平台运营的，微信扫码进群（1、2、3、4 群已满，现在开的是 5 群）：
+想一起聊麦田、多平台运营的，微信扫码进群（1–7 群已满，现在开的是 8 群）：
 
-<p align="center"><img src="docs/readme/qr-group.jpg" width="260" alt="微信群：麦当 mdldm 的麦田 5 群" /></p>
+<p align="center"><img src="docs/readme/qr-group.jpg" width="260" alt="微信群：麦当 mdldm 的麦田 8 群" /></p>
 
-> 微信群码 7 天有效（这张 11 月 27 日前可扫），我会定期换；扫不进去就提个 Issue 喊我一声。
+> 微信群码 7 天有效（这张 12 月 24 日前可扫），我会定期换；扫不进去就提个 Issue 喊我一声。
+
+### WayToBot 社区
+
+麦田也是 [WayToBot](https://waytobot.com/?utm_source=maitian&utm_medium=readme) 社区的开源工具之一。WayToBot 是一群在做 Personal Agent 的构建者，线上 Space、线下大会都在搞。想认识做 Bot、做 Agent 的朋友，可以来这边看看 👉 [waytobot.com](https://waytobot.com/?utm_source=maitian&utm_medium=readme)
 
 觉得有用就点个 ⭐ Star，这是我继续改下去的动力；遇到问题直接提 [Issue](https://github.com/CzzzzzzJ/mdldm-maitian/issues)。
 

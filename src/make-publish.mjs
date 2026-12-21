@@ -3,16 +3,19 @@
 //
 // md 约定（发布 skill 的模板，见麦田仓库 skills/maitian-publish）：
 //   头部：「> 序号：31」「> 定时发布：2026-11-05 18:00」
-//   ## 三、B站       **标题：** / **简介：** / **标签：**（#标签 空格分隔）
+//   ## 三、B站       **标题：** / **简介：** / **标签：**（#标签 空格分隔；封面只要 16:9，没有就警告，不退回 4:3）
 //   ## 四、小红书     **标题：** / **正文：**（正文最后一行是 #话题）
 //   ## 五、抖音       **标题：** / **正文：**
 //   ## 六、视频号     **短标题：** / **描述：**
+//   ## 快手          **标题：** / **正文：**（可选；封面只要 3:4，没有就警告，不退回 4:3）
+//   ## 知乎          **标题：** / **正文：**（可选；封面 16:9，其次 4:3、3:4）
 //   ## 七、YouTube   **标题：** / **简介：** / **标签：**（逗号分隔）
 //   ## 八、X         整节就是推文
 //   ## 九、Instagram 整节就是配文（链接点不了，话题标签写在末尾）
+//   ## 十一、Threads  整节就是帖子（≤500 字；「> 」开头的说明行会去掉；可选一行「**话题：** xxx」，只能 1 个）
 // 工程目录里：成片.mp4、封面/cover-3x4.png、cover-4x3.png、cover-16x9.jpg（有哪个用哪个）
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, basename, dirname } from 'node:path';
+import { join, relative, basename, dirname, sep } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { pathToFileURL } from 'node:url';
@@ -64,7 +67,7 @@ if (schedule && !/T/.test(schedule)) schedule = schedule.trim().replace(' ', 'T'
 
 // 工程目录里的文件
 const files = [];
-const walk = (d) => readdirSync(d).forEach(n => { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : files.push(relative(dir, p)); });
+const walk = (d) => readdirSync(d).forEach(n => { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : files.push(relative(dir, p).split(sep).join('/')); });
 walk(dir);
 const video = files.includes('成片.mp4') ? '成片.mp4' : null;
 const covers = {};
@@ -74,16 +77,22 @@ const pick = (...ks) => ks.filter(has);
 
 const platforms = {};
 let s;
-if ((s = sec('B站'))) platforms.bilibili = { covers: pick('4x3'), title: field(s, '标题'), desc: field(s, '简介'), tags: hashTags(field(s, '标签') || '') };
+if ((s = sec('B站'))) platforms.bilibili = { covers: pick('16x9'), title: field(s, '标题'), desc: field(s, '简介'), tags: hashTags(field(s, '标签') || '') };
 if ((s = sec('小红书'))) { const b = splitTopics(field(s, '正文') || ''); platforms.xhs = { covers: pick('3x4'), title: field(s, '标题'), body: b.body, topics: b.topics }; }
 if ((s = sec('抖音'))) { const b = splitTopics(field(s, '正文') || ''); platforms.douyin = { covers: pick('4x3', '3x4'), title: field(s, '标题'), body: b.body, topics: b.topics }; }
 if ((s = sec('视频号'))) { const b = splitTopics(field(s, '描述') || ''); platforms.channels = { covers: pick('4x3', '3x4'), shortTitle: field(s, '短标题'), body: b.body, topics: b.topics }; }
+if ((s = sec('快手'))) { const b = splitTopics(field(s, '正文') || ''); platforms.kuaishou = { covers: pick('3x4'), title: field(s, '标题'), body: b.body, topics: b.topics }; }
+if ((s = sec('知乎'))) { const b = splitTopics(field(s, '正文') || ''); platforms.zhihu = { covers: pick('16x9', '4x3', '3x4'), title: field(s, '标题'), body: b.body, topics: b.topics }; }
 if ((s = sec('YouTube'))) platforms.youtube = { covers: pick('16x9'), title: field(s, '标题'), desc: field(s, '简介'), tags: (field(s, '标签') || '').split(/[,，]/).map(x => x.trim()).filter(Boolean) };
 if ((s = sec('X'))) {
   platforms.x = { covers: [], text: clean(s) };
 }
 
 if ((s = sec('Instagram'))) platforms.instagram = { covers: pick('16x9', '4x3').slice(0, 1), ...(files.includes('成片-ig.mp4') ? { video: '成片-ig.mp4' } : {}), caption: clean(s.split('\n').filter(l => !/^>/.test(l)).join('\n')) };
+if ((s = sec('Threads'))) {
+  const t = s.match(/^\*\*话题：\*\*[ \t]*(.+)$/m);
+  platforms.threads = { covers: [], text: clean(s.replace(t ? t[0] : '', '').split('\n').filter(l => !/^>/.test(l)).join('\n')), ...(t ? { topic: t[1].trim().replace(/^#/, '') } : {}) };
+}
 
 // 成片时长（秒）：有 ffprobe 就读出来，给需要时长的平台用
 let durationSec;
@@ -109,7 +118,7 @@ const out = {
 // 本机私有扩展（不提交）：可以往 out.platforms 里加自己的平台
 const localExt = join(dirname(fileURLToPath(import.meta.url)), 'make-publish.local.mjs');
 if (existsSync(localExt)) {
-  const m = await import(localExt);
+  const m = await import(pathToFileURL(localExt).href);
   if (m.extend) m.extend({ out, sec, field, header, md, covers, pick });
 }
 
@@ -122,6 +131,8 @@ if (existsSync(target)) {
 writeFileSync(target, JSON.stringify(out, null, 2) + '\n');
 
 const { errors, warnings } = validate(out, new Set(files));
+if (out.platforms.bilibili && !has('16x9')) warnings.push('B站：没有 封面/cover-16x9.jpg，不会改用 4:3（4:3 由 B站从 16:9 自动截取）');
+if (out.platforms.kuaishou && !has('3x4')) warnings.push('快手：没有 封面/cover-3x4.png，不会改用 4:3');
 // Instagram 网页上传单个文件最大 1GB（PolarisCreationConstants.MAX_FILE_SIZE）：成片太大要先转一版
 if (out.platforms.instagram && !out.platforms.instagram.video && video && statSync(join(dir, video)).size > 1e9) {
   warnings.push(`Instagram：成片 ${(statSync(join(dir, video)).size / 1e9).toFixed(2)}GB，超过网页上传 1GB 上限，先转一版放进工程目录（ffmpeg -i 成片.mp4 -r 30 -c:v h264_videotoolbox -b:v 5000k -c:a aac -b:a 128k -movflags +faststart 成片-ig.mp4），重新生成时会自动给 Instagram 用`);
